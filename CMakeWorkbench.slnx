@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Workbench.Cli/Workbench.Cli.csproj" />
+    <Project Path="src/Workbench.Core/Workbench.Core.csproj" />
+    <Project Path="src/Workbench.Desktop/Workbench.Desktop.csproj" />
+  </Folder>
+</Solution>

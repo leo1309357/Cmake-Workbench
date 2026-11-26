@@ -1,0 +1,387 @@
+<Window x:Class="Workbench.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Workbench.Desktop"
+        Title="CMake Workbench" Width="1220" Height="860" MinWidth="880" MinHeight="640"
+        WindowStartupLocation="CenterScreen" FontFamily="{StaticResource InterfaceFont}" FontSize="14"
+        Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="3*" MinHeight="240"/>
+            <RowDefinition Height="12"/>
+            <RowDefinition Height="1*" MinHeight="96"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Background="{DynamicResource CastShadow}" Padding="0,0,0,2">
+            <Border Background="{DynamicResource Frame}" BorderBrush="{DynamicResource FrameEdge}" BorderThickness="0,0,0,1">
+                <Grid Margin="24,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,18,0">
+                        <Border Width="7" Height="7" Background="{DynamicResource AmberMark}" CornerRadius="2"
+                                VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="CMake Workbench" FontFamily="{StaticResource HeadingFont}" FontSize="23"
+                                   Foreground="{DynamicResource Inverse}"/>
+                    </StackPanel>
+                    <Border Grid.Column="1" BorderBrush="{DynamicResource FrameTintEdge}" BorderThickness="1,0,0,0" Padding="16,4">
+                        <TextBlock Text="{Binding ProjectTitle}" Foreground="{DynamicResource NavText}" FontSize="14"
+                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding ProjectTitle}"/>
+                    </Border>
+                    <Border Grid.Column="2" Background="{DynamicResource FrameTint}" BorderBrush="{DynamicResource FrameTintEdge}"
+                            BorderThickness="1" CornerRadius="12" Padding="11,4" VerticalAlignment="Center">
+                        <TextBlock Foreground="{DynamicResource Inverse}" FontSize="12" Text="{Binding CmakeLabel}"/>
+                    </Border>
+                </Grid>
+            </Border>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="20,12" Padding="12,10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <DockPanel IsEnabled="{Binding IsIdle}" KeyboardNavigation.TabNavigation="Local">
+                    <Label DockPanel.Dock="Left" Content="项目目录" Target="{Binding ElementName=ProjectPath}"
+                           Foreground="{DynamicResource SlateDark}" FontWeight="SemiBold"
+                           Padding="0" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                    <Button DockPanel.Dock="Right" Content="打开项目" TabIndex="2" Command="{Binding OpenCommand}" Margin="8,0,0,0"/>
+                    <Button DockPanel.Dock="Right" Content="浏览…" TabIndex="1" Command="{Binding BrowseProjectCommand}" Margin="8,0,0,0"/>
+                    <TextBox x:Name="ProjectPath" TabIndex="0" AutomationProperties.Name="项目目录" FontFamily="{StaticResource CodeFont}"
+                             Text="{Binding ProjectDirectory, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding ProjectDirectory}">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Enter" Command="{Binding OpenCommand}"/>
+                        </TextBox.InputBindings>
+                    </TextBox>
+                </DockPanel>
+                <DockPanel Grid.Row="1" Margin="0,9,0,0" KeyboardNavigation.TabNavigation="Local">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom"
+                                KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="1">
+                        <StackPanel Orientation="Horizontal" IsEnabled="{Binding IsIdle}">
+                            <Button Content="修复 Visual Studio" Padding="10,7" Command="{Binding RepairVisualStudioCommand}"/>
+                            <Button Content="修复 VS Code" Padding="10,7" Command="{Binding RepairVsCodeCommand}"/>
+                            <Button Style="{StaticResource Primary}" Content="配置" Click="CommitPresetEdits" Command="{Binding ConfigureCommand}"/>
+                            <Button Content="构建" Click="CommitPresetEdits" Command="{Binding BuildCommand}"/>
+                            <Button Content="运行" Click="CommitPresetEdits" Command="{Binding RunCommand}"/>
+                        </StackPanel>
+                        <Button Content="取消" Command="{Binding CancelCommand}" IsEnabled="{Binding CanCancel}" Margin="0"/>
+                    </StackPanel>
+                    <Grid Margin="0,0,12,0" IsEnabled="{Binding IsIdle}"
+                          KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="1.25*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,8,0">
+                            <Label Style="{StaticResource FieldLabel}" Content="基础配置预设" Target="{Binding ElementName=BasePreset}"/>
+                            <ComboBox x:Name="BasePreset" ItemsSource="{Binding BaseChoices}" SelectedItem="{Binding SelectedBase}"
+                                      ItemTemplate="{StaticResource ChoiceLabel}" TextSearch.TextPath="Label" AutomationProperties.Name="基础配置预设" ToolTip="{Binding SelectedBase.Label}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <Label Style="{StaticResource FieldLabel}" Content="匹配的工具链" Target="{Binding ElementName=MatchedTool}"/>
+                            <ComboBox x:Name="MatchedTool" ItemsSource="{Binding Matches}" SelectedItem="{Binding SelectedTool}"
+                                      ItemTemplate="{StaticResource ChoiceLabel}" TextSearch.TextPath="Label" AutomationProperties.Name="匹配的工具链" ToolTip="{Binding SelectedTool.Label}"/>
+                        </StackPanel>
+                    </Grid>
+                </DockPanel>
+            </Grid>
+        </Border>
+
+        <TabControl Grid.Row="2" Margin="20,0" IsEnabled="{Binding IsIdle}" AutomationProperties.Name="项目工作区">
+            <TabItem Header="项目概览">
+                <Grid Margin="16,11,16,12">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.1*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="1.2*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.ColumnSpan="3" Margin="0,0,0,12">
+                        <TextBlock Style="{StaticResource Caption}" Text="构建目录"/>
+                        <TextBox Text="{Binding BinaryDirectory, Mode=OneWay}" IsReadOnly="True" ToolTip="{Binding BinaryDirectory}"
+                                 AutomationProperties.Name="构建目录" FontFamily="{StaticResource CodeFont}"/>
+                    </StackPanel>
+                    <DockPanel Grid.Row="1" Margin="0,0,12,0">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                            <Button DockPanel.Dock="Right" Content="加载本机预设" Command="{Binding LoadSavedCommand}" Margin="0"/>
+                            <TextBlock Style="{StaticResource Section}" Text="配置预设" Margin="0"/>
+                        </DockPanel>
+                        <DataGrid ItemsSource="{Binding AvailablePresets}" AutomationProperties.Name="配置预设" AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" SelectionMode="Single" SelectedItem="{Binding SelectedSaved}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn ElementStyle="{StaticResource TableText}" Header="名称" Binding="{Binding Name}" Width="*"/>
+                                <DataGridTextColumn ElementStyle="{StaticResource TableText}" Header="生成器" Binding="{Binding Generator}" Width="1.15*"/>
+                                <DataGridCheckBoxColumn ElementStyle="{StaticResource TableCheck}" Header="本机" Binding="{Binding Managed, Mode=OneWay}" Width="48"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                    <DockPanel Grid.Row="1" Grid.Column="1" Margin="0,0,12,0">
+                        <Border DockPanel.Dock="Top" MinHeight="36" Margin="0,0,0,6">
+                            <TextBlock Style="{StaticResource Section}" Text="构建预设" Margin="0"/>
+                        </Border>
+                        <DataGrid ItemsSource="{Binding AvailableBuildPresets}" AutomationProperties.Name="构建预设" AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn ElementStyle="{StaticResource TableText}" Header="名称" Binding="{Binding Name}" Width="*"/>
+                                <DataGridTextColumn ElementStyle="{StaticResource TableText}" Header="配置预设" Binding="{Binding Effective[configurePreset]}" Width="*"/>
+                                <DataGridCheckBoxColumn ElementStyle="{StaticResource TableCheck}" Header="本机" Binding="{Binding Managed, Mode=OneWay}" Width="48"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                    <DockPanel Grid.Row="1" Grid.Column="2">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                            <Button DockPanel.Dock="Right" Content="刷新" Command="{Binding RefreshGitCommand}" Margin="0"/>
+                            <TextBlock Style="{StaticResource Section}" Text="Git 状态" Margin="0"/>
+                        </DockPanel>
+                        <TextBox Text="{Binding GitStatus, Mode=OneWay}" IsReadOnly="True" FontFamily="{StaticResource CodeFont}"
+                                 FontSize="13" AcceptsReturn="True" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"
+                                 HorizontalScrollBarVisibility="Auto" Padding="9,7" AutomationProperties.Name="Git 状态"/>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="工具链">
+                <DockPanel Margin="16,12">
+                    <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,12,0">
+                            <TextBlock Style="{StaticResource Caption}" Text="CMake 可执行文件（留空使用 PATH）"/>
+                            <TextBox Text="{Binding CmakePath, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="CMake 可执行文件" ToolTip="{Binding CmakePath}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Style="{StaticResource Caption}" Text="导入工具链目录"/>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="选择目录…" Command="{Binding BrowseImportCommand}" Margin="8,0,0,0"/>
+                                <TextBox Text="{Binding ImportDirectory, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="工具链目录" ToolTip="{Binding ImportDirectory}"/>
+                            </DockPanel>
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,8,0,0">
+                            <Button Style="{StaticResource Primary}" Content="扫描" Command="{Binding ScanCommand}"/>
+                            <Button Content="编译并链接验证" Command="{Binding VerifyCommand}"/>
+                            <CheckBox Content="递归扫描导入目录" IsChecked="{Binding DeepScan}" VerticalAlignment="Center" Margin="6,0"/>
+                        </StackPanel>
+                    </Grid>
+                    <DataGrid ItemsSource="{Binding Candidates}" AutomationProperties.Name="已发现的工具链" SelectedItem="{Binding InspectedTool}"
+                              AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn ElementStyle="{StaticResource TableText}" Header="类型" Binding="{Binding Family}" Width="75"/>
+                            <DataGridTextColumn ElementStyle="{StaticResource TableText}" Header="架构" Binding="{Binding Architecture}" Width="74"/>
+                            <DataGridTextColumn ElementStyle="{StaticResource TableText}" Header="版本" Binding="{Binding Version}" Width="145"/>
+                            <DataGridTextColumn ElementStyle="{StaticResource TableText}" Header="运行库" Binding="{Binding Runtime}" Width="120"/>
+                            <DataGridTextColumn ElementStyle="{StaticResource TableText}" Header="生成器" Binding="{Binding Generator}" Width="145"/>
+                            <DataGridTextColumn ElementStyle="{StaticResource TableText}" Header="安装目录" Binding="{Binding Root}" Width="*" MinWidth="160"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="预设编辑器">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="16,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="1.15*"/><ColumnDefinition Width=".9*"/>
+                                <ColumnDefinition Width="1.2*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,10,0">
+                                <TextBlock Style="{StaticResource Caption}" Text="本机预设名称"/>
+                                <TextBox Text="{Binding PresetName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="本机预设名称"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                                <TextBlock Style="{StaticResource Caption}" Text="构建配置"/>
+                                <ComboBox ItemsSource="{Binding Configurations}" IsEditable="True"
+                                          Text="{Binding Configuration, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="构建配置"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Margin="0,0,10,0">
+                                <TextBlock Style="{StaticResource Caption}" Text="基础构建预设"/>
+                                <ComboBox ItemsSource="{Binding BuildChoices}" SelectedItem="{Binding SelectedBuildBase}" ItemTemplate="{StaticResource ChoiceLabel}" TextSearch.TextPath="Label"
+                                          AutomationProperties.Name="基础构建预设"/>
+                            </StackPanel>
+                            <Button Grid.Column="3" Content="保存本机预设" Style="{StaticResource Primary}" Margin="0"
+                                    VerticalAlignment="Bottom" Click="CommitPresetEdits" Command="{Binding SavePresetCommand}"/>
+                        </Grid>
+                        <Grid Margin="0,12,0,15">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="130"/></Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,10,0">
+                                <TextBlock Style="{StaticResource Caption}" Text="构建目标（逗号分隔，留空使用预设默认值）"/>
+                                <TextBox Text="{Binding BuildTargets, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="构建目标"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Style="{StaticResource Caption}" Text="并行数"/>
+                                <TextBox Text="{Binding Jobs, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="并行数"/>
+                            </StackPanel>
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,10,0">
+                                <TextBlock Style="{StaticResource Section}" Text="缓存变量覆盖"/>
+                                <DataGrid x:Name="CacheVariablesGrid" Height="152" ItemsSource="{Binding CacheVariables}" AutoGenerateColumns="False"
+                                          AutomationProperties.Name="缓存变量覆盖">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn ElementStyle="{StaticResource TableText}" EditingElementStyle="{StaticResource TableEditor}" Header="变量" Binding="{Binding Name}" Width="1.1*"/>
+                                        <DataGridTextColumn ElementStyle="{StaticResource TableText}" EditingElementStyle="{StaticResource TableEditor}" Header="类型" Binding="{Binding Type}" Width="80"/>
+                                        <DataGridTextColumn ElementStyle="{StaticResource TableText}" EditingElementStyle="{StaticResource TableEditor}" Header="值" Binding="{Binding Value}" Width="*"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Style="{StaticResource Section}" Text="环境变量覆盖"/>
+                                <DataGrid x:Name="EnvironmentVariablesGrid" Height="152" ItemsSource="{Binding EnvironmentVariables}" AutoGenerateColumns="False"
+                                          AutomationProperties.Name="环境变量覆盖">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn ElementStyle="{StaticResource TableText}" EditingElementStyle="{StaticResource TableEditor}" Header="变量" Binding="{Binding Name}" Width="*"/>
+                                        <DataGridTextColumn ElementStyle="{StaticResource TableText}" EditingElementStyle="{StaticResource TableEditor}" Header="类型" Binding="{Binding Type}" Width="80"/>
+                                        <DataGridTextColumn ElementStyle="{StaticResource TableText}" EditingElementStyle="{StaticResource TableEditor}" Header="值" Binding="{Binding Value}" Width="*"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="缓存类型为 STRING、BOOL、PATH、FILEPATH、INTERNAL 或 UNSET。环境变量使用 STRING 或 UNSET。"
+                                   Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,12"/>
+                        <TextBlock Style="{StaticResource Section}" Text="基础预设的参数"/>
+                        <DataGrid ItemsSource="{Binding InheritedParameters}" AutomationProperties.Name="基础预设的参数" Height="175" AutoGenerateColumns="False"
+                                  IsReadOnly="True" CanUserAddRows="False">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn ElementStyle="{StaticResource TableText}" Header="参数" Binding="{Binding Field}" Width="*"/>
+                                <DataGridTextColumn ElementStyle="{StaticResource TableText}" Header="当前值" Binding="{Binding Value}" Width="1.5*"/>
+                                <DataGridTextColumn ElementStyle="{StaticResource TableText}" Header="来源" Binding="{Binding Origin}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="运行">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="16,12">
+                        <TextBlock Style="{StaticResource Caption}" Text="可执行目标"/>
+                        <ComboBox ItemsSource="{Binding Artifacts}" SelectedItem="{Binding SelectedArtifact}" ItemTemplate="{StaticResource ChoiceLabel}" TextSearch.TextPath="Label"
+                              AutomationProperties.Name="可执行目标"/>
+                        <TextBlock Margin="0,6,0,15" Foreground="{DynamicResource Muted}" Text="{Binding SelectedArtifact.Path}"
+                               ToolTip="{Binding SelectedArtifact.Path}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Style="{StaticResource Caption}" Text="命令行参数"/>
+                        <TextBox Text="{Binding RunArguments, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="命令行参数"
+                             Margin="0,0,0,12"/>
+                        <TextBlock Style="{StaticResource Caption}" Text="工作目录（默认使用产物所在目录）"/>
+                        <TextBox Text="{Binding RunDirectory, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="运行工作目录"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <GridSplitter Grid.Row="3" Margin="20,0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                      ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" ShowsPreview="True"
+                      FocusVisualStyle="{StaticResource KeyboardRing}" AutomationProperties.Name="调整工作区和输出日志的高度"
+                      ToolTip="拖动或使用方向键调整日志高度">
+            <GridSplitter.Template>
+                <ControlTemplate TargetType="GridSplitter">
+                    <Border Background="Transparent">
+                        <Border x:Name="Grip" Width="36" Height="3" CornerRadius="1"
+                                HorizontalAlignment="Center" VerticalAlignment="Center" Background="{DynamicResource Edge}"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Grip" Property="Background" Value="{DynamicResource Focus}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </GridSplitter.Template>
+        </GridSplitter>
+
+        <Border Grid.Row="4" Style="{StaticResource Card}" Margin="20,0">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Padding="12,6" Background="{DynamicResource Frame}" CornerRadius="5,5,0,0"
+                        BorderBrush="{DynamicResource FrameEdge}" BorderThickness="0,0,0,1">
+                    <TextBlock Text="输出日志" FontFamily="{StaticResource HeadingFont}" FontSize="15"
+                               FontWeight="Bold" Foreground="{DynamicResource Inverse}"/>
+                </Border>
+                <Grid Margin="4,4,4,5">
+                    <ListBox x:Name="OutputLog" ItemsSource="{Binding LogLines}" Background="{DynamicResource Surface}"
+                             BorderThickness="0" Foreground="{DynamicResource Ink}" FontFamily="{StaticResource CodeFont}" FontSize="13"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto" VirtualizingPanel.IsVirtualizing="True"
+                             VirtualizingPanel.VirtualizationMode="Recycling" AutomationProperties.Name="输出日志"
+                             ScrollViewer.ScrollChanged="OutputScrollChanged">
+                        <ListBox.InputBindings>
+                            <KeyBinding Gesture="Ctrl+C" Command="{x:Static ApplicationCommands.Copy}"/>
+                        </ListBox.InputBindings>
+                        <ListBox.CommandBindings>
+                            <CommandBinding Command="{x:Static ApplicationCommands.Copy}" CanExecute="CanCopyOutput" Executed="CopyOutput"/>
+                        </ListBox.CommandBindings>
+                    </ListBox>
+                    <TextBlock Margin="8,5" VerticalAlignment="Top" Foreground="{DynamicResource Muted}"
+                               IsHitTestVisible="False" Text="暂无输出">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasItems, ElementName=OutputLog}" Value="False">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="5" Background="{DynamicResource Footer}" BorderBrush="{DynamicResource Line}"
+                BorderThickness="0,1,0,0" Margin="0,10,0,0" Padding="20,5">
+            <Border HorizontalAlignment="Left" CornerRadius="4" BorderThickness="1" Padding="8,3">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{DynamicResource PaperMuted}"/>
+                        <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding StatusKind}" Value="{x:Static local:OperationStatus.Working}">
+                                <Setter Property="Background" Value="{DynamicResource InfoPaper}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource Info}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding StatusKind}" Value="{x:Static local:OperationStatus.Succeeded}">
+                                <Setter Property="Background" Value="{DynamicResource SuccessPaper}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource Success}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding StatusKind}" Value="{x:Static local:OperationStatus.Failed}">
+                                <Setter Property="Background" Value="{DynamicResource ErrorPaper}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource Error}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock x:Name="StatusText" Text="{Binding Status}" FontSize="12" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding StatusKind}" Value="{x:Static local:OperationStatus.Working}">
+                                    <Setter Property="Foreground" Value="{DynamicResource Info}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding StatusKind}" Value="{x:Static local:OperationStatus.Succeeded}">
+                                    <Setter Property="Foreground" Value="{DynamicResource Success}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding StatusKind}" Value="{x:Static local:OperationStatus.Failed}">
+                                    <Setter Property="Foreground" Value="{DynamicResource Error}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Border>
+        </Border>
+    </Grid>
+</Window>
