@@ -30,7 +30,8 @@ Shared `CMakePresets.json` files serve as a source for inheritance. Workbench wr
 
 ## Compilation and Verification
 
-Requires the .NET 10 SDK. Workbench utilizes the CMake and compilation tools installed on your local machine; CMake 3.25 or higher is recommended. The Visual Studio 2026 generator requires CMake 4.2 or later. ```powershell
+Requires the .NET 10 SDK. Workbench utilizes the CMake and compilation tools installed on your local machine; CMake 3.25 or higher is recommended. The Visual Studio 2026 generator requires CMake 4.2 or later.
+```powershell
 dotnet build
 dotnet run --project src/Workbench.Desktop -- C:\personal\Eraphanis
 dotnet run --project src/Workbench.Cli -- scan
